@@ -54,7 +54,7 @@ CREATE TABLE categorias (
 CREATE TABLE productos (
   id INT PRIMARY KEY AUTO_INCREMENT ,
   nombre VARCHAR (255) NOT NULL,
-  descripcion VARCHAR (255),
+  descripcion TEXT not null,
   precio  DECIMAL(10,2) NOT NULL,
   imagen VARCHAR(255) NULL,
   stock INT NOT NULL DEFAULT 0,

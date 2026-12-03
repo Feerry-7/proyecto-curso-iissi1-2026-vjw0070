@@ -81,7 +81,7 @@ estado_enum  ENUM ('pagado', 'enviado', 'cancelado')GENERATED ALWAYS AS  (
       ELSE NULL
     END
   ) STORED,
-  FOREIGN KEY (empleado_id) REFERENCES empleados(id) ON DELETE SET NULL,
+  FOREIGN KEY (empleado_id) REFERENCES empleados(id) ON DELETE restrict ,
   FOREIGN KEY (direccion_id) REFERENCES direcciones(id) ON DELETE RESTRICT
 );
 

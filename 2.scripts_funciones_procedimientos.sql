@@ -64,6 +64,38 @@ END//
 DELIMITER ;
 
 
+--Requisito: RF-21
+--cancelar_pedido que reciba el identificador de un pedido y lo pase a estado Cancelado.
+
+DELIMITER //
+CREATE OR REPLACE PROCEDURE cancelar_pedido(
+IN p_pedidoId INT 
+)
+BEGIN 
+DECLARE estado VARCHAR(20);
+DECLARE EXIT HANDLER FOR SQLEXCEPTION
+ BEGIN 
+   ROLLBACK;
+   RESIGNAL;
+ END;
+ START TRANSACTION;
+SELECT estado_enum INTO estado
+FROM  pedidos
+WHERE id=p_pedidoId;
+
+IF NOT EXISTS (SELECT 1 FROM pedidos WHERE pedidos.id=p_pedidoId) THEN
+SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='el pedido no existe ';
+END IF ;
+IF estado  IN ('enviado','cancelado')
+THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='ya no se puede cancelar el pedido';
+END IF ;
+UPDATE pedidos
+SET estado='cancelado'
+WHERE id=p_pedidoId;
+
+COMMIT;
+END//
+DELIMITER ;
 
 
 

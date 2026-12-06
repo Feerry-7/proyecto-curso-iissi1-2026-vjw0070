@@ -154,3 +154,101 @@ BEGIN
 END//
 DELIMITER ;
 
+
+
+--activo	Significado
+--1	Producto a la venta, sale en el catálogo
+--0	Producto retirado, no sale en el catálogo, pero sigue en la base de datos para que los pedidos antiguos conserven sus líneas
+ALTER TABLE productos ADD COLUMN activo BOOLEAN NOT NULL DEFAULT TRUE;
+
+DELIMITER //
+DROP PROCEDURE IF EXISTS cancelar_pedido//
+CREATE PROCEDURE cancelar_pedido(
+    IN p_pedidoId INT
+)
+BEGIN
+    DECLARE v_estado VARCHAR(20);
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    IF NOT EXISTS (SELECT 1 FROM pedidos WHERE id = p_pedidoId) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'El pedido no existe';
+    END IF;
+
+    SELECT estado_enum INTO v_estado
+    FROM pedidos
+    WHERE id = p_pedidoId
+    FOR UPDATE;
+
+    IF v_estado <> 'pagado' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Ya no se puede cancelar el pedido';
+    END IF;
+
+    UPDATE pedidos
+    SET estado_enum = 'cancelado'
+    WHERE id = p_pedidoId;
+
+    COMMIT;
+END//
+DELIMITER ;
+
+
+-- Requisito: RF-2.2, PA-2.2.1 a PA-2.2.5
+DELIMITER //
+DROP PROCEDURE IF EXISTS cambiar_estado_pedido//
+CREATE PROCEDURE cambiar_estado_pedido(
+    IN p_pedidoId     INT,
+    IN p_nuevo_estado VARCHAR(20)
+)
+BEGIN
+    DECLARE v_estado VARCHAR(20);
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    IF p_nuevo_estado IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'El nuevo estado no puede ser nulo';
+    END IF;
+
+    IF p_nuevo_estado = 'cancelado' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Para cancelar usa el procedimiento cancelar_pedido';
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pedidos WHERE id = p_pedidoId) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'El pedido no existe';
+    END IF;
+
+    SELECT estado_enum INTO v_estado
+    FROM pedidos
+    WHERE id = p_pedidoId
+    FOR UPDATE;
+
+    -- Con 3 estados, el unico avance posible es pagado -> enviado
+    IF NOT (v_estado = 'pagado' AND p_nuevo_estado = 'enviado') THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Cambio de estado no valido';
+    END IF;
+
+    UPDATE pedidos
+    SET estado_enum = p_nuevo_estado
+    WHERE id = p_pedidoId;
+
+    COMMIT;
+END//
+DELIMITER ;

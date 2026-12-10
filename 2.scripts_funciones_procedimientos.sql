@@ -349,3 +349,43 @@ END//
 DELIMITER ;
 
 
+
+-- Requisito: RF-6.4, PA-6.4.1, PA-6.4.4 a PA-6.4.6
+
+DELIMITER //
+CREATE OR REPLACE PROCEDURE alta_direccion(
+ IN p_clienteId INT,
+ IN p_calle VARCHAR(255) ,
+ IN p_codigo_postal VARCHAR(255), 
+ IN p_provincia VARCHAR(255), 
+ IN p_ciudad VARCHAR(255)
+ )
+ BEGIN 
+ DECLARE EXIT HANDLER FOR SQLEXCEPTION
+ BEGIN 
+   ROLLBACK;
+   RESIGNAL;
+ END;
+ START TRANSACTION;
+
+ IF NOT EXISTS (SELECT 1 FROM clientes WHERE clientes.id=p_clienteId)
+ THEN  SIGNAL SQLSTATE '45000'
+  SET MESSAGE_TEXT = 'el cliente no existe ';
+  END IF ;
+  
+  IF p_clienteId IS NULL 
+  OR p_calle IS NULL 
+  OR p_codigo_postal IS NULL 
+  OR  p_provincia IS NULL 
+  OR p_ciudad IS NULL 
+  THEN SIGNAL SQLSTATE '45000'
+  SET MESSAGE_TEXT = 'Los datos no pueden ser  vacios  ';
+  END IF;
+  INSERT INTO direcciones (calle,codigo_postal,provincia,ciudad)VALUES
+  (p_direccionId, p_calle, p_codigo_postal, p_provincia, p_ciudad);
+ COMMIT ;
+ END//
+ DELIMITER ;
+ 
+
+

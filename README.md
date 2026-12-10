@@ -569,22 +569,19 @@ productos en el sistema.
 ##### RN-001: Cantidad máxima y mínima pedido.
 El número de unidades mínimo en un pedido nunca podrá ser menor que cero y nunca mayor que 100 unidades.
 
-##### RN-002: Comprobación dirección. 
-La dirección del pedido debe pertenecer al cliente del pedido. 
-
-##### RN-003: Máxima categoría por pedido.
+##### RN-002: Máxima categoría por pedido.
 No se puede comprar de dos categorías diferentes en un mismo pedido.
 
-##### RN-004: Máximo gasto mensual.
+##### RN-003: Máximo gasto mensual.
 No se puede comprar más de 100€ al mes.
 
-##### RN-005: Máximo direcciones por ciudad. 
+##### RN-004: Máximo direcciones por ciudad. 
 No se puede poner más de 3 direcciones con el mismo código postal.  
 
-##### RN-006: Actualización del stock.
+##### RN-005: Actualización del stock.
 Al pasar a "enviado" se descuenta el stock automáticamente.
 
-##### RN-007:Comprobacion del stock.
+##### RN-006:Comprobacion del stock.
 No se puede comprar mas de la cantidad del stock.
 
 

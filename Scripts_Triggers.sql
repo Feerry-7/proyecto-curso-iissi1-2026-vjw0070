@@ -77,6 +77,10 @@ BEGIN
   DECLARE v_precio DECIMAL(10,2);
   DECLARE v_gastado DECIMAL(10,2);
 
+
+  SELECT d.clienteId, p.fecha_pago
+  into v_cliente, v_fecha 
+    from 
   SELECT productos.precio INTO v_precio FROM productos WHERE id = NEW.producto_id;
   SET NEW.precio_unitario = v_precio;
 
@@ -142,7 +146,7 @@ BEFORE INSERT ON linea_pedidos FOR EACH ROW
 BEGIN
   IF NEW.cantidad > (SELECT stock FROM productos WHERE id = NEW.producto_id) THEN
     SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'RN-007: no se puede comprar más cantidad que el stock';
+      SET MESSAGE_TEXT = 'No se puede comprar más cantidad que el stock';
   END IF;
 END//
 

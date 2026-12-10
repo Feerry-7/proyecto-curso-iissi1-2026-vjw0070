@@ -40,24 +40,7 @@ DELIMITER ;
 
 
 
-RN-002: Comprobación dirección.
-La dirección del pedido debe pertenecer al cliente del pedido.
-
--- en un trigger new solo accede a la  tabla pedidos 
-
-delimiter //
-CREATE TRIGGER direccion_insert
-BEFORE INSERT ON pedidos FOR EACH ROW
-BEGIN
-  IF NOT EXISTS  (SELECT 1  FROM direcciones WHERE id = NEW.direccion_id  AND clienteId = NEW.cliente_id)  THEN
-    SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'la dirección no pertenece al cliente del pedido';
-  END IF;
-END//
-
-delimiter; 
-
-RN-003: Máxima categoría por pedido.
+RN-002: Máxima categoría por pedido.
 No se puede comprar de dos categorías diferentes en un mismo pedido.
 
 DELIMITER  //
@@ -82,7 +65,7 @@ END//
 
 DELIMITER;
 
-RN-004: Máximo gasto mensual.
+RN-003: Máximo gasto mensual.
 No se puede comprar más de 100€ al mes.
 
 DELIMITER  //
@@ -117,7 +100,7 @@ END//
 DELIMITER; 
 
 
-RN-005: Máximo direcciones por ciudad.
+RN-004: Máximo direcciones por ciudad.
 No se puede poner más de 3 direcciones con el mismo código postal. (por cliente)
 delimiter //
 CREATE TRIGGER direcciones_maximo_porcodigopostal
@@ -134,7 +117,7 @@ delimiter;
 
 
 
-RN-006: Actualización del stock.
+RN-005: Actualización del stock.
 Al pasar a "enviado" se descuenta el stock automáticamente.
 
 delimiter //
@@ -151,7 +134,7 @@ END//
 
 delimiter;
 
-RN-007:Comprobacion del stock.
+RN-006:Comprobacion del stock.
 No se puede comprar mas de la cantidad del stock.
 delimiter //
 CREATE TRIGGER rn007_stock_insert

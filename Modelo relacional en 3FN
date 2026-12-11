@@ -6,3 +6,27 @@ categorias(!id, nombre, descripcion, @categoria_padre_id )
 productos(!id, nombre, descripcion,  precio,  imagen,  stock, @categoria_id )
 pedidos(!id, fecha_envio, fecha_pago, fecha_cancelacion, metodo_pago, precio_total, @empleado_id , @direccion_id, estado_enum  )
 linea_pedidos(!id,  cantidad,  precio_unitario, @pedido_id, @producto_id, #(pedido_id,producto_id) )
+
+
+En el modelo se emplea una jerarquía de generalización/especialización formada por:
+
+Usuarios: entidad general.
+Clientes: entidad especializada de Usuarios.
+Empleados: entidad especializada de Usuarios.
+
+Para transformar esta jerarquía al modelo relacional, se ha utilizado la estrategia de una tabla para la superclase y una tabla para cada subclase.
+
+Esta estrategia consiste en:
+
+Crear una tabla usuarios que almacena los atributos comunes a todos los usuarios.
+Crear una tabla clientes que contiene los atributos específicos de los clientes.
+Crear una tabla empleados que contiene los atributos específicos de los empleados.
+Relacionar ambas subclases con la superclase mediante el atributo usuarioId, que actúa como clave foránea hacia usuarios(id).
+
+Justificación:
+
+Se ha elegido esta estrategia porque permite evitar la duplicación de los atributos comunes, mantener separados
+los atributos específicos de cada tipo de usuario y 
+facilitar la ampliación del sistema con nuevos tipos de usuarios.
+
+Además, permite mantener la integridad referencial entre la entidad general y sus especializaciones.

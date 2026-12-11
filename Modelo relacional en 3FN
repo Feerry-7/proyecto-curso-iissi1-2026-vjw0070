@@ -1,1 +1,8 @@
-
+usuarios(!id, #email, contraseña)
+clientes(!id, @usuarioId, nombre, apellido, telefono) 
+empleados(!id, @usuarioId, #codigo )
+direcciones(!id, calle, codigo_postal, provincia, @clienteId  )
+categorias(!id, nombre, descripcion, @categoria_padre_id )
+productos(!id, nombre, descripcion,  precio,  imagen,  stock, @categoria_id )
+pedidos(!id, fecha_envio, fecha_pago, fecha_cancelacion, metodo_pago, precio_total, @empleado_id , @direccion_id, estado_enum  )
+linea_pedidos(!id,  cantidad,  precio_unitario, pedido_id,  producto_id, #(@pedido_id,@producto_id) )

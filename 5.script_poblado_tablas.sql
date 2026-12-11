@@ -10,7 +10,7 @@ INSERT INTO usuarios (email, contraseña) VALUES
 ('carmen@petgoo.com', 'Luna4ever');  -- 7 empleado
 
 -- ---------------------------------------------------------------------
--- 2. Clientes (RI-6.1.2: nombre, apellido, teléfono)
+-- 2. Clientes (nombre, apellido, teléfono)
 -- ---------------------------------------------------------------------
 INSERT INTO clientes (usuarioId, nombre, apellido, telefono) VALUES
 (1, 'Ana',    'García',  '600111222'),
@@ -57,7 +57,7 @@ INSERT INTO categorias (nombre, descripcion, categoria_padre_id) VALUES
 ('Antiparasitarios',  'Protección contra pulgas y garrapatas',      3);    -- 10 (E4)
 
 -- ---------------------------------------------------------------------
--- 6. Productos (RI-1.1.1; imagen opcional -> PA-1.1.2 / PA-3.1.3)
+-- 6. Productos 
 -- ---------------------------------------------------------------------
 INSERT INTO productos (nombre, descripcion, precio, imagen, stock, categoria_id) VALUES
 ('Pienso seco adulto',            'Saco de 12 kg para perro adulto',          45.90, 'img/pienso_adulto.jpg', 10, 4),  -- 1  (E1)

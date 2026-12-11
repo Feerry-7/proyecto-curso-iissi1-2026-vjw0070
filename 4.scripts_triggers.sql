@@ -68,8 +68,8 @@ DELIMITER;
 
 RN-003: Máximo gasto mensual.
 No se puede comprar más de 100€ al mes.
-
-DELIMITER  //
+  
+DELIMITER //
 CREATE TRIGGER gasto_mensual
 BEFORE INSERT ON linea_pedidos FOR EACH ROW
 BEGIN
@@ -80,20 +80,33 @@ BEGIN
 
 
   SELECT d.clienteId, p.fecha_pago
-  into v_cliente, v_fecha 
-    from 
-  SELECT productos.precio INTO v_precio FROM productos WHERE id = NEW.producto_id;
+  INTO  v_cliente, v_fecha 
+  FROM pedidos p
+  JOIN direcciones d ON d.id = p.direccion_id 
+  WHERE p.id = NEW.pedido_id;
+   
+    IF v_fecha IS NULL THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = ' El pedido no está pagado';
+  END IF;
+  
+  SELECT productos.precio INTO v_precio
+  FROM productos 
+  WHERE id = NEW.producto_id;
+  
   SET NEW.precio_unitario = v_precio;
 
-  SELECT cliente_id, fecha_pedido INTO v_cliente, v_fecha
-  FROM pedidos WHERE id = NEW.pedido_id;
+ 
 
-  SELECT coalesce(SUM(l.cantidad * l.precio_unitario), 0) INTO v_gastado
+  SELECT coalesce(SUM(l.cantidad * l.precio_unitario), 0) 
+  INTO v_gastado
   FROM linea_pedidos l
   JOIN pedidos p ON p.id = l.pedido_id
+  JOIN direcciones d ON d.id = pedidos.direccion_id
   WHERE p.cliente_id = v_cliente
-    AND YEAR(p.fecha_pedido) = YEAR(v_fecha)
-    AND MONTH(p.fecha_pedido) = MONTH(v_fecha)
+   
+    AND YEAR(p.fecha_pago) = YEAR(v_fecha)
+    AND MONTH(p.fecha_pago) = MONTH(v_fecha)
     AND p.fecha_cancelacion IS NULL;
 
   IF v_gastado + NEW.cantidad * v_precio > 100 THEN
@@ -103,6 +116,7 @@ BEGIN
 END//
 
 DELIMITER; 
+
 
 
 RN-004: Máximo direcciones por ciudad.
@@ -142,7 +156,7 @@ delimiter;
 RN-006:Comprobacion del stock.
 No se puede comprar mas de la cantidad del stock.
 delimiter //
-CREATE TRIGGER rn007_stock_insert
+CREATE TRIGGER prohibido_stock_insert
 BEFORE INSERT ON linea_pedidos FOR EACH ROW
 BEGIN
   IF NEW.cantidad > (SELECT stock FROM productos WHERE id = NEW.producto_id) THEN

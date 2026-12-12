@@ -150,3 +150,34 @@ SELECT clientes.id,clientes.nombre,clientes.apellido, AVG(pedidos.precio_total) 
 -- Ordenado  de mayor a menor  el número de pedidos.
 
 SELECT empleados.id,empleados.codigo,COUNT(pedidos.id) AS t FROM empleados LEFT JOIN pedidos ON pedidos.empleado_id=empleados.id GROUP BY (empleados.id) ORDER BY (t) DESC;
+
+
+-- Enunciado: Para cada cliente y mes, 
+-- muestra lo gastado y cuánto le queda hasta 100 €,
+ -- con una columna estado_limite:  
+-- 'AL LIMITE' si le quedan menos de 10 y 'OK' en otro caso.
+
+ SELECT 
+       t.nombre,
+       t.mes,
+       t.gastado,
+       t.queda,
+       CASE
+        WHEN t.queda<10 THEN 'Al limite'
+        ELSE 'ok '
+       END AS estado_limite
+ 
+ FROM (
+ SELECT clientes.nombre,
+ DATE_FORMAT(pedidos.fecha_pago,"%Y-%m")AS mes,
+ SUM(linea_pedidos.cantidad*linea_pedidos.precio_unitario)AS  Gastado,
+ 100 - SUM(linea_pedidos.cantidad*linea_pedidos.precio_unitario) AS queda
+ FROM clientes
+ JOIN direcciones ON direcciones.clienteId=clientes.id
+ JOIN pedidos ON pedidos.direccion_id=direcciones.id
+ JOIN linea_pedidos ON linea_pedidos.pedido_id=pedidos.id
+ WHERE pedidos.estado_enum IN ('pagado','enviado')
+ GROUP BY DATE_FORMAT(pedidos.fecha_pago,"%Y-%m"),clientes.nombre
+ ) AS t
+ORDER BY  t.nombre,t.mes;
+ 

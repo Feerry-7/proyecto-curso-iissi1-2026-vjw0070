@@ -380,5 +380,148 @@ CREATE OR REPLACE PROCEDURE alta_direccion(
  END//
  DELIMITER ;
  
+-- Requisito: RF-2.1, PA-2.1.3
+-- Funcion: calcular_importe_pedido
+-- Recibe el identificador de un pedido y devuelve
+-- su importe total, calculado como la suma de la cantidad
+-- multiplicada por el precio unitario de cada linea.
+-- Si el pedido no tiene lineas, devuelve 0.
+DELIMITER //
+CREATE FUNCTION calcular_importe_ (p_pedidoId INT) 
+RETURNS DECIMAL(10,2)
+NOT DETERMINISTIC 
+BEGIN 
+				DECLARE cantidad_productos INT;
+				DECLARE precio_unit DECIMAL(10,2);
+				DECLARE importe DECIMAL(10,2);
+				
+				SELECT SUM(cantidad * precio_unitario) INTO importe FROM linea_pedidos WHERE pedido_id = p_pedidoId;
+				RETURN importe;
+	END//
+delimiter ;
 
+-- Requisito: RF-3.4, PA-3.4.5, PA-3.4.6, PA-3.4.7
+-- Funcion: obtener_gasto_mensual
+-- Recibe el identificador de un cliente y devuelve
+-- el importe total gastado durante el mes y año actuales.
+-- Solo se consideran los pedidos pagados o enviados.
+-- Si no existen compras durante ese mes, devuelve 0.
+
+delimiter //
+CREATE FUNCTION obtener_gasto_mensual (cliente_id INT)
+RETURNS DECIMAL(10,2)
+NOT DETERMINISTIC
+BEGIN
+				DECLARE gasto_mensual DECIMAL(10,2);
+				SELECT COALESCE(SUM(pedidos.precio_total), 0) INTO gasto_mensual FROM pedidos JOIN direcciones ON pedidos.direccion_id=direcciones.id WHERE direcciones.clienteId=cliente_id AND MONTH(pedidos.fecha_pago)=MONTH(CURDATE()) AND YEAR(pedidos.fecha_pago)=YEAR(CURDATE()) AND pedidos.estado_enum IN ('pagado', 'enviado');
+				RETURN gasto_mensual;
+		END //
+	delimiter ;
+
+SELECT obtener_gasto_mensual(2);
+
+-- Requisito: RF-4.2, PA-4.2.2, RN-006
+-- Funcion: comprobar_stock
+-- Recibe el identificador de un producto y la cantidad
+-- de unidades que se desean comprar.
+-- Devuelve TRUE si existe stock suficiente y la cantidad
+-- solicitada es positiva.
+-- Devuelve FALSE si el stock es insuficiente, la cantidad
+-- no es positiva o el producto no existe.
+
+
+delimiter //
+CREATE FUNCTION comprobar_stock (id_producto INT , cantidad_unidades INT)
+RETURNS BOOLEAN 
+NOT DETERMINISTIC
+BEGIN
+					DECLARE cantidad_unidad INT;
+					DECLARE es_posible BOOLEAN;
+					
+					SELECT productos.stock INTO cantidad_unidad FROM productos WHERE productos.id=id_producto;
+					
+					if cantidad_unidad IS NULL OR cantidad_unidad<cantidad_unidades OR cantidad_unidades<=0 then
+						SET es_posible=FALSE; 
+					ELSE 
+						SET es_posible=TRUE;
+					END if;
+			RETURN es_posible;
+	END //
+	delimiter ;
+	
+-- Requisito: RF-6.4 (PA-6.4.4, PA-6.4.5, PA-6.4.6)
+-- Funcion: contar_direcciones_ciudad
+-- Recibe el identificador de un cliente y el nombre
+-- de una ciudad.
+-- Devuelve el numero de direcciones que tiene
+-- registradas ese cliente en dicha ciudad.
+-- Si no tiene ninguna, devuelve 0.
+
+ //
+CREATE FUNCTION contar_direcciones_ciudad (id_cliente INT , nombre_ciudad VARCHAR(255))
+RETURNS INT
+NOT DETERMINISTIC
+BEGIN
+					DECLARE numeros_ciudades INT;
+					
+					SELECT COUNT(direcciones.ciudad) INTO numeros_ciudades FROM direcciones JOIN clientes ON direcciones.clienteId = clientes.id WHERE clientes.id=id_cliente AND direcciones.ciudad=nombre_ciudad;
+					RETURN numeros_ciudades;
+			END//
+	delimiter ;
+	
+SELECT contar_direcciones_ciudad(1,'Sevilla');
+
+
+
+-- Requisito: RF-5.1 (Consultar historial de pedidos)
+-- Funcion: obtener_numero_pedidos
+-- Recibe el identificador de un cliente.
+-- Devuelve el numero total de pedidos realizados
+-- por dicho cliente, independientemente de su estado.
+-- Si no tiene pedidos, devuelve 0.
+
+
+delimiter //
+CREATE FUNCTION obtener_numero_pedidos ( id_cliente INT)
+RETURNS INT
+NOT DETERMINISTIC
+BEGIN
+
+				DECLARE num_pedidos INT ;
+				SELECT COUNT(pedidos.id) INTO num_pedidos FROM pedidos JOIN direcciones ON pedidos.direccion_id=direcciones.id JOIN clientes ON direcciones.clienteId = clientes.id WHERE clientes.id=id_cliente;
+				RETURN num_pedidos;
+		END//
+delimiter ;
+
+
+SELECT obtener_numero_pedidos(1);
+
+-- Requisito: RF-3.4 (Confirmar pedido)
+-- Funcion: obtener_gasto_disponible
+-- Recibe el identificador de un cliente.
+-- Devuelve la cantidad de dinero que puede gastar
+-- durante el mes actual, teniendo en cuenta que
+-- el limite mensual es de 100 euros.
+-- Si ha alcanzado o superado el limite, devuelve 0.
+
+delimiter //
+CREATE FUNCTION obtener_gasto_disponible(id_cliente INT)
+RETURNS DECIMAL(10,2)
+NOT DETERMINISTIC 
+BEGIN 
+					DECLARE gastado DECIMAL (10,2);
+					DECLARE disponible_para_gastar DECIMAL(10,2);
+					
+					SELECT obtener_gasto_mensual(clientes.id) INTO gastado  FROM clientes WHERE clientes.id=id_cliente;
+					
+					SET disponible_para_gastar = ABS(100-gastado);
+					
+					if gastado >=100 then
+						SET disponible_para_gastar =0.0;
+					END if;
+				RETURN disponible_para_gastar;
+		END //
+	delimiter ;
+	
+SELECT obtener_gasto_disponible(2)
 

@@ -553,3 +553,124 @@ BEGIN
 	
  SELECT comprobar_disponibilidad_pedido(1);	
 
+-- VISTA 1: Catalogo de productos
+-- Requisito: RF-3.1 (Consultar catalogo)
+-- Muestra los productos, su precio, stock y categoria.
+
+CREATE OR REPLACE VIEW vista_catalogo_productos AS
+SELECT productos.id AS producto_id,
+       productos.nombre AS nombre_producto,
+       productos.descripcion,
+       productos.precio,
+       productos.stock,
+       categorias.nombre AS nombre_categoria
+FROM productos
+JOIN categorias ON productos.categoria_id = categorias.id;
+
+
+
+-- VISTA 2: Resumen de pedidos
+-- Requisitos:
+-- RF-2.1 (Consultar pedidos)
+-- RF-5.1 (Consultar historial de pedidos)
+-- Muestra los pedidos junto con los datos del cliente,
+-- importe, estado, fechas y metodo de pago.
+
+CREATE OR REPLACE VIEW vista_resumen_pedidos AS
+SELECT pedidos.id AS pedido_id,
+       clientes.id AS cliente_id,
+       clientes.nombre,
+       clientes.apellido,
+       pedidos.precio_total,
+       pedidos.estado_enum,
+       pedidos.fecha_pago,
+       pedidos.fecha_envio,
+       pedidos.fecha_cancelacion,
+       pedidos.metodo_pago
+FROM pedidos
+JOIN direcciones ON pedidos.direccion_id = direcciones.id
+JOIN clientes ON direcciones.clienteId = clientes.id;
+
+
+
+-- VISTA 3: Estadisticas de ventas por producto
+-- Ampliacion para la gestion comercial del proyecto.
+-- Muestra las unidades vendidas y los ingresos generados
+-- por cada producto, incluyendo los productos no vendidos.
+-- Solo contabiliza pedidos pagados o enviados.
+
+CREATE OR REPLACE VIEW vista_estadisticas_productos AS
+SELECT productos.id AS producto_id,
+       productos.nombre,
+       COALESCE(SUM(
+           CASE
+               WHEN pedidos.estado_enum IN ('pagado', 'enviado')
+               THEN linea_pedidos.cantidad
+               ELSE 0
+           END
+       ), 0) AS unidades_vendidas,
+       COALESCE(SUM(
+           CASE
+               WHEN pedidos.estado_enum IN ('pagado', 'enviado')
+               THEN linea_pedidos.cantidad * linea_pedidos.precio_unitario
+               ELSE 0
+           END
+       ), 0) AS ingresos_totales
+FROM productos
+LEFT JOIN linea_pedidos 
+    ON productos.id = linea_pedidos.producto_id
+LEFT JOIN pedidos 
+    ON linea_pedidos.pedido_id = pedidos.id
+GROUP BY productos.id, productos.nombre;
+
+
+
+-- VISTA 4: Gasto de los clientes
+-- Requisitos:
+-- RF-3.4 (Confirmar pedido)
+-- RF-5.1 (Consultar historial de pedidos)
+-- Muestra el numero de pedidos, el gasto mensual
+-- y el importe disponible hasta alcanzar el limite mensual.
+-- Reutiliza las funciones creadas anteriormente.
+
+CREATE OR REPLACE VIEW vista_gasto_clientes AS
+SELECT clientes.id AS cliente_id,
+       clientes.nombre,
+       clientes.apellido,
+       obtener_numero_pedidos(clientes.id) AS numero_pedidos,
+       obtener_gasto_mensual(clientes.id) AS gasto_mensual,
+       obtener_gasto_disponible(clientes.id) AS gasto_disponible
+FROM clientes;
+
+
+
+-- VISTA 5: Estado del inventario
+-- Requisito: RF-1.4 (Consultar inventario)
+-- Muestra el stock, el valor del inventario y clasifica
+-- los productos segun su disponibilidad.
+-- Se establece un umbral orientativo de 10 unidades
+-- para considerar que un producto tiene stock bajo.
+
+CREATE OR REPLACE VIEW vista_inventario AS
+SELECT productos.id AS producto_id,
+       productos.nombre,
+       productos.stock,
+       productos.precio,
+       productos.stock * productos.precio AS valor_inventario,
+       CASE
+           WHEN productos.stock = 0 THEN 'Sin stock'
+           WHEN productos.stock <= 10 THEN 'Stock bajo'
+           ELSE 'Stock disponible'
+       END AS estado_stock
+FROM productos;
+
+
+SELECT * FROM vista_catalogo_productos;
+
+SELECT * FROM vista_resumen_pedidos;
+
+SELECT * FROM vista_estadisticas_productos;
+
+SELECT * FROM vista_gasto_clientes;
+
+SELECT * FROM vista_inventario;

@@ -1,3 +1,87 @@
+
+-- Requisito: RF-3.1, PA-3.1.1, PA-3.1.3
+ -- Muestra el catálogo con nombre, descripción, precio, 
+ -- imagen y nombre de la categoría de cada producto, 
+ -- ordenado por categoría y luego por nombre.
+ 
+ SELECT productos.nombre,
+ productos.descripcion, 
+ productos.precio,
+ productos.imagen,
+ categorias.nombre AS Categoria
+ FROM productos
+ JOIN categorias ON productos.categoria_id=categorias.id
+ ORDER BY Categoria,productos.nombre;
+ 
+ -- Requisito: RF-3.1, PA-3.1.2
+ --  Igual que la anterior, 
+-- pero solo los productos de una categoría concreta (por su id).
+ SELECT productos.nombre,
+ productos.descripcion, 
+ productos.precio,
+ productos.imagen,
+ categorias.nombre  AS Categoria
+ FROM productos 
+ JOIN categorias ON productos.categoria_id=categorias.id
+ WHERE productos.categoria_id=3  -- la categoria elegida
+ ORDER BY categorias.nombre,productos.nombre
+
+
+   -- Requisito: RF-7.1, RI-7.1.1
+--  Muestra los productos de una categoría 
+-- y también los de sus subcategorías directas.
+
+ SELECT productos.nombre,
+ categorias.nombre  AS categoria
+ FROM productos
+ JOIN categorias ON productos.categoria_id=categorias.id
+ WHERE productos.categoria_id=1 OR categorias.categoria_padre_id=1
+ 
+ ORDER BY categorias.nombre,productos.nombre
+ 
+ 
+-- Requisito: RF-1.4, PA-1.4.1
+-- Lista todos los productos con su stock actual,
+-- ordenados de menos a más stock.
+ SELECT productos.nombre,productos.stock
+ FROM productos
+ ORDER BY productos.stock,productos.nombre;
+
+ -- Requisito: RF-1.4
+-- Muestra los productos cuyo stock sea menor que 5,
+-- con su nombre y categoría. Después,
+-- haz que el umbral sea fácil de cambiar (un número en una sola posición).
+ SET @umbral=5;
+ SELECT productos.nombre,
+ productos.stock,
+ categorias.nombre
+ FROM productos
+ JOIN categorias ON productos.categoria_id=categorias.id
+ WHERE productos.stock < @umbral
+ ORDER BY productos.stock, productos.nombre;
+
+-- Requisito: RF-7.2
+-- Para todas las categorías, 
+-- muestra su nombre y cuántos productos tiene. 
+-- Las que no tengan ninguno deben salir con 0.
+
+SELECT categorias.nombre,COUNT(productos.id)numProductos
+FROM categorias
+LEFT JOIN productos ON productos.categoria_id=categorias.id
+GROUP BY categorias.nombre
+ORDER BY categorias.nombre;
+ 
+ 
+ 
+ 
+
+
+
+
+
+
+
+
 -- Para cada cliente, muestra su nombre y el importe total gastado
 --  en pedidos no cancelados. 
 -- Incluye también a los clientes sin pedidos, con 0.

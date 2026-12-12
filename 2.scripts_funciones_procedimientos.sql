@@ -155,13 +155,6 @@ END//
 DELIMITER ;
 
 
-
-
-
-   
-
-
-
 -- Requisito: RF-2.2, PA-2.2.1 a PA-2.2.5
 DELIMITER //
 

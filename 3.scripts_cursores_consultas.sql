@@ -24,7 +24,7 @@
  FROM productos 
  JOIN categorias ON productos.categoria_id=categorias.id
  WHERE productos.categoria_id=3  -- la categoria elegida
- ORDER BY categorias.nombre,productos.nombre
+ ORDER BY categorias.nombre,productos.nombre;
 
 
    -- Requisito: RF-7.1, RI-7.1.1

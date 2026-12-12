@@ -11,7 +11,6 @@ LEFT JOIN linea_pedidos lp ON lp.pedido_id = p.id
 
 GROUP BY d.clienteId, c.nombre, c.apellido
 ;
-
 -- Muestra nombre y precio de todos los productos con precio superior a 20 €, 
 -- ordenados de más caro a más barato.
 SELECT productos.nombre, productos.precio
@@ -19,3 +18,51 @@ FROM productos
 WHERE productos.precio > 20
 ORDER BY productos.precio DESC;
 
+-- Muestra el identificador y el nombre de todos los productos
+-- que nunca han aparecido en una línea de pedido.
+
+SELECT productos.id,productos.nombre FROM productos  LEFT JOIN linea_pedidos ON linea_pedidos.producto_id=productos.id WHERE linea_pedidos.producto_id IS NULL;
+
+-- Muestra el identificador, el nombre del cliente y el número de pedidos
+-- realizados por cada cliente.
+-- Incluye también a los clientes sin pedidos, con 0.
+SELECT clientes.id,clientes.nombre,COUNT(pedidos.id) AS Total_Pedidos FROM clientes LEFT JOIN direcciones ON direcciones.clienteId=clientes.id LEFT JOIN pedidos ON pedidos.direccion_id=direcciones.id GROUP BY (clientes.id);
+
+-- Muestra el identificador, el nombre y el total de unidades
+-- vendidas del producto más vendido.
+-- considerando únicamente los pedidos pagados o enviados.
+
+SELECT productos.id,productos.nombre,SUM(linea_pedidos.cantidad) AS  Total_Vendido FROM productos JOIN linea_pedidos ON linea_pedidos.producto_id=productos.id JOIN pedidos ON linea_pedidos.pedido_id=pedidos.id WHERE pedidos.fecha_cancelacion IS NULL GROUP BY (productos.id) ORDER BY (Total_Vendido) DESC  LIMIT 1;
+
+-- Muestra el identificador, el nombre y el apellido
+-- de los clientes que nunca han realizado ningún pedido.
+
+SELECT clientes.id,clientes.nombre,clientes.apellido FROM clientes LEFT JOIN  direcciones ON direcciones.clienteId=clientes.id LEFT JOIN pedidos ON pedidos.direccion_id= direcciones.id WHERE pedidos.id IS NULL   GROUP BY (clientes.id);
+
+-- Muestra el identificador, el nombre y el número de productos
+-- de aquellas categorías que contienen más de 2 productos.
+-- Ordenado  de mayor a menor el  número de productos.
+
+
+SELECT categorias.id,categorias.nombre,COUNT(productos.id) AS t FROM productos LEFT JOIN categorias ON productos.categoria_id=categorias.id GROUP BY (categorias.id) HAVING t>2 ORDER BY (t) DESC;
+
+
+-- Muestra el identificador, el nombre, el apellido y el importe
+-- total gastado por el cliente que más dinero ha gastado,
+-- considerando únicamente los pedidos pagados o enviados.
+SELECT clientes.id,clientes.nombre,clientes.apellido,SUM(pedidos.precio_total) AS total FROM clientes JOIN direcciones ON direcciones.clienteId=clientes.id JOIN pedidos ON pedidos.direccion_id = direcciones.id WHERE  pedidos.estado_enum IN ('pagado', 'enviado') GROUP BY(clientes.id) ORDER BY (total) DESC  LIMIT 1;
+
+-- Muestra el identificador, el nombre, el apellido y el importe
+-- medio de los pedidos realizados por cada cliente,
+-- considerando únicamente los pedidos pagados o enviados.
+-- Ordenado  de mayor a menor el importe medio.
+
+SELECT clientes.id,clientes.nombre,clientes.apellido, AVG(pedidos.precio_total) AS importe_medio FROM clientes JOIN direcciones ON direcciones.clienteId=clientes.id JOIN pedidos ON pedidos.direccion_id=direcciones.id WHERE pedidos.estado_enum IN ('pagado','enviado') GROUP BY (clientes.id) ORDER BY (importe_medio) DESC;
+
+
+-- Muestra el identificador, el código y el número total
+-- de pedidos gestionados por cada empleado.
+-- Incluye también a los empleados que no hayan gestionado ningún pedido.
+-- Ordenado  de mayor a menor  el número de pedidos.
+
+SELECT empleados.id,empleados.codigo,COUNT(pedidos.id) AS t FROM empleados LEFT JOIN pedidos ON pedidos.empleado_id=empleados.id GROUP BY (empleados.id) ORDER BY (t) DESC;

@@ -493,7 +493,6 @@ BEGIN
 		END//
 delimiter ;
 
-
 SELECT obtener_numero_pedidos(1);
 
 -- Requisito: RF-3.4 (Confirmar pedido)
@@ -523,5 +522,34 @@ BEGIN
 		END //
 	delimiter ;
 	
-SELECT obtener_gasto_disponible(2)
+SELECT obtener_gasto_disponible(2);
+-- Requisitos: RF-2.2 y RF-4.2
+-- Funcion: comprobar_disponibilidad_pedido
+-- Recibe el identificador de un pedido.
+-- Devuelve TRUE si todos los productos del pedido
+-- tienen stock suficiente para las cantidades solicitadas.
+-- Devuelve FALSE si al menos un producto no tiene
+-- stock suficiente, el pedido no existe o esta vacio.
+
+delimiter //
+CREATE FUNCTION  comprobar_disponibilidad_pedido(id_pedido INT)
+RETURNS BOOLEAN 
+NOT DETERMINISTIC
+BEGIN 
+						DECLARE productos_sin_stock INT ;
+						DECLARE stock_disp INT;
+						
+						SELECT COUNT(*) INTO stock_disp FROM linea_pedidos WHERE linea_pedidos.pedido_id=id_pedido;
+						
+						SELECT COUNT(*) INTO productos_sin_stock FROM linea_pedidos WHERE linea_pedidos.pedido_id=id_pedido AND comprobar_stock(linea_pedidos.producto_id,linea_pedidos.cantidad) = FALSE;
+						
+						if stock_disp = 0 OR productos_sin_stock>0 then
+							RETURN FALSE;
+						else
+							RETURN TRUE;
+						END if;
+			END //
+	delimiter ; 
+	
+ SELECT comprobar_disponibilidad_pedido(1);	
 

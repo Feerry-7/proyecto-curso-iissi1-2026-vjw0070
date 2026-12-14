@@ -22,7 +22,7 @@ Asimismo, la plataforma permitirá ampliar el canal de ventas de la empresa medi
 Con la implantación del sistema se espera mejorar el control del inventario, agilizar la gestión de pedidos y ventas y ofrecer una mejor experiencia de compra a los clientes.
 
 ## 2. Glosario de términos
-No hay ningún término de difícil entendimiento.
+No se hallan término de difícil entendimiento.
 
 ## 3. Visión general del sistema
 El sistema consiste en una plataforma web destinada a centralizar la gestión de una tienda de mascotas y a proporcionar un canal de venta online integrado con la actividad del establecimiento físico.

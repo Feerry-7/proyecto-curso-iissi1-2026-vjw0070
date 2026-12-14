@@ -96,10 +96,10 @@ para que los clientes encuentren fácilmente lo que buscan.
 ### 3.2. Usuarios del sistema
 Para garantizar la seguridad y el correcto flujo de trabajo, el sistema contempla diferentes perfiles de usuarios. Cada usuario tendrá permisos específicos adaptados a sus responsabilidades dentro del negocio:
 
-Empleado
+Empleado:
 Es el usuario con control total sobre el sistema.
 
-Cliente
+Cliente:
 Es el usuario final que va a consumir los servicios que proporciona nuestro negocio.
 
 ## 4. Catálogo de requisitos
@@ -628,9 +628,6 @@ Como empleado,
 quiero que la aplicación esté organizada de forma que facilite su mantenimiento y actualización, 
 para poder corregir errores o incorporar mejoras sin afectar innecesariamente al resto del sistema.
 
-
--- fin entregable 1 --
-
 ## 5. Modelo conceptual
 
 ### 5.1. Diagramas de clases UML
@@ -706,8 +703,6 @@ classDiagram
 
 **Reglas comprobadas:** RN-001, RN-002, RN-004, RN-005.
 
----
-
 #### E2. Pedido válido con gastos de envío
 
 **Descripción.** El cliente Pablo Ruiz compra 3 unidades de "Juguete mordedor" (10,00 € cada una). El importe es 30,00 €: supera los 20 € (RN-002) pero no los 70 €, así que se aplican gastos de envío de 4,95 € y el total es **34,95 €** (RN-005). Paga con PayPal.
@@ -740,7 +735,6 @@ classDiagram
 
 **Regla comprobada:** RN-002.
 
----
 
 #### E4. Pedido inválido: stock insuficiente
 
@@ -756,7 +750,6 @@ classDiagram
 
 **Regla comprobada:** RN-001.
 
----
 
 #### E5. Alta inválida: email duplicado
 
@@ -771,7 +764,6 @@ classDiagram
 
 **Regla comprobada:** RN-006.
 
----
 
 #### E6. Jerarquía de categorías y producto con precio válido
 
@@ -845,8 +837,4 @@ classDiagram
 - si se identificaron jerarquías en el MC.
 
 Se consideran todo tipo de constraints declarativas (aquellas definidas durante el CREATE TABLE).
--- fin entregable 3 --
-
-## Referencias
-
 

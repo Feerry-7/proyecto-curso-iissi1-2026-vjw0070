@@ -47,7 +47,7 @@ Como empleado,
 
 quiero gestionar los pedidos de la tienda, 
 
-para controlar las operaciones de compra realizadas tanto de forma  online.
+para controlar las operaciones de compra realizadas tanto de forma  online como de forma presencial.
 
 
 
@@ -65,7 +65,7 @@ Como cliente,
 
 quiero realizar el pago de mi pedido mediante distintos métodos de pago,
 
-para completar la compra de forma cómoda .
+para completar la compra de forma cómoda y sencilla.
  
 RG-5: Consultar mis pedidos
 
@@ -73,14 +73,14 @@ Como cliente,
 
 quiero consultar el historial de mis pedidos y su estado (pendiente,pagado,preparado,enviado,entregado,cancelado), 
 
-para hacer un seguimiento de mis compras.
+para poder realizar un seguimiento sobre mis compras.
 
 RG-6. Gestionar clientes y cuentas
 Como cliente,
 
-quiero registrarme y gestionar mis datos y direcciones de envío, 
+quiero registrarme , gestionar mis datos y direcciones de envío, 
 
-para recibir mis pedidos y acceder a mi cuenta.
+para recibir mis pedidos y  poder acceder a mi cuenta.
 
 RG-7. Gestionar el catálogo de categorías
 
@@ -110,7 +110,7 @@ Es el usuario final que va a consumir los servicios que proporciona nuestro nego
 
 Como empleado,
 
-quiero dar de alta un producto nuevo, 
+quiero poder dar de alta un producto nuevo, 
 
 para ofrecerlo en la tienda.
 
@@ -127,7 +127,7 @@ PA-1.1.4: Se intenta registrar un producto con precio negativo o stock negativo 
 
 Como empleado, 
 
-quiero modificar los datos de un producto, incluido su stock,
+quiero poder modificar los datos de un producto, incluido su stock,
 
 para mantener el inventario actualizado.
 
@@ -143,7 +143,7 @@ Como empleado,
 
 quiero eliminar un producto,
 
-para que deje de mostrarse en la tienda.
+para que este deje de mostrarse en la tienda.
 
 PA-1.3.1: Se elimina un producto y deja de aparecer en el catálogo y en el inventario.
 
@@ -156,7 +156,7 @@ Como empleado,
 
 quiero consultar el listado de productos con su stock, 
 
-para conocer la disponibilidad de mercancía.
+para conocer la disponibilidad de mercancía del catálogo.
 
 PA-1.4.1: El listado muestra todos los productos con su stock actual.
 
@@ -167,7 +167,7 @@ PA-1.4.2: [RN-006] Tras pasar un pedido a “pagado”, el stock mostrado en el 
 
 Como empleado, 
 
-quiero consultar el listado de pedidos y su detalle,
+quiero consultar el listado de pedidos y sus detalles,
 
 para controlar las compras realizadas.
 
@@ -183,7 +183,7 @@ Como empleado,
 
 quiero cambiar el estado de un pedido, 
 
-para reflejar en qué punto del proceso se encuentra.
+para reflejar en qué punto del proceso se encuentra este.
 
 PA-2.2.1: Un pedido “pendiente” pasa a “pagado” y el cambio queda reflejado.
 
@@ -201,7 +201,7 @@ Como empleado,
 
 quiero cancelar un pedido, 
 
-para anular compras que no se vayan a servir.
+para anular compras que no se vayan a entregar.
 
 PA-2.3.1: Se cancela un pedido “pendiente” y su estado pasa a “cancelado”.
 

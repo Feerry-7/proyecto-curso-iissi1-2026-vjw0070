@@ -1,7 +1,7 @@
 
-RN-001: Cantidad máxima y mínima pedido.
-El número de unidades mínimo en un pedido nunca
-podrá ser menor que cero y nunca mayor que 100 unidades.
+-- RN-001: Cantidad máxima y mínima pedido.
+-- El número de unidades mínimo en un pedido nunca
+-- podrá ser menor que cero y nunca mayor que 100 unidades.
 
 DELIMITER //
 
@@ -41,8 +41,8 @@ DELIMITER ;
 
 
 
-RN-002: Máxima categoría por pedido.
-No se puede comprar de dos categorías diferentes en un mismo pedido.
+-- RN-002: Máxima categoría por pedido.
+-- No se puede comprar de dos categorías diferentes en un mismo pedido.
 
 DELIMITER  //
 CREATE TRIGGER categoria_insert
@@ -64,10 +64,10 @@ BEGIN
   END IF;
 END//
 
-DELIMITER;
+DELIMITER ;
 
-RN-003: Máximo gasto mensual.
-No se puede comprar más de 100€ al mes.
+-- RN-003: Máximo gasto mensual.
+-- No se puede comprar más de 100€ al mes.
   
 DELIMITER //
 CREATE TRIGGER gasto_mensual
@@ -115,12 +115,12 @@ BEGIN
   END IF;
 END//
 
-DELIMITER; 
+DELIMITER ; 
 
 
 
-RN-004: Máximo direcciones por ciudad.
-No se puede poner más de 3 direcciones con el mismo código postal. (por cliente)
+-- RN-004: Máximo direcciones por ciudad.
+-- No se puede poner más de 3 direcciones con el mismo código postal. (por cliente)
 delimiter //
 CREATE TRIGGER direcciones_maximo_porcodigopostal
 BEFORE INSERT ON direcciones FOR EACH ROW
@@ -132,12 +132,12 @@ BEGIN
       SET MESSAGE_TEXT = ' no se puede tener más de 3 direcciones con el mismo código postal';
   END IF;
 END//
-delimiter; 
+delimiter ; 
 
 
 
-RN-005: Actualización del stock.
-Al pasar a "enviado" se descuenta el stock automáticamente.
+-- RN-005: Actualización del stock.
+-- Al pasar a "enviado" se descuenta el stock automáticamente.
 
 delimiter //
 CREATE TRIGGER descontar_stock_automaticamente
@@ -151,10 +151,10 @@ BEGIN
   END IF;
 END//
 
-delimiter;
+delimiter ;
 
-RN-006:Comprobacion del stock.
-No se puede comprar mas de la cantidad del stock.
+-- RN-006:Comprobacion del stock.
+-- No se puede comprar mas de la cantidad del stock.
 delimiter //
 CREATE TRIGGER prohibido_stock_insert
 BEFORE INSERT ON linea_pedidos FOR EACH ROW
